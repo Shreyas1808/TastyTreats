@@ -1,0 +1,76 @@
+@import "tailwindcss";
+
+@theme {
+  --color-cream-50: #FFFDF9;
+  --color-cream-100: #FAF6EE;
+  --color-cream-200: #F2EADF;
+  --color-cream-300: #E6DCCB;
+
+  --color-sage-50: #F2F5F0;
+  --color-sage-100: #E5ECE2;
+  --color-sage-200: #CBD8C6;
+  --color-sage-500: #7A8E74;
+  --color-sage-600: #63775D;
+
+  --color-forest-700: #2E4A35;
+  --color-forest-800: #233A29;
+  --color-forest-900: #18291C;
+
+  --color-gold-100: #FBF2DC;
+  --color-gold-300: #E4C37A;
+  --color-gold-500: #C99738;
+  --color-gold-600: #A97B24;
+
+  --color-neutral-ink: #252822;
+  --color-neutral-muted: #65695F;
+
+  --font-serif: var(--font-cormorant), Georgia, "Times New Roman", serif;
+  --font-sans: var(--font-jakarta), system-ui, -apple-system, sans-serif;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: var(--color-cream-100);
+    color: var(--color-neutral-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-serif);
+    color: var(--color-forest-800);
+  }
+}
+
+.bakery-card {
+  background-color: var(--color-cream-50);
+  border: 1px solid rgba(122, 142, 116, 0.2);
+  border-radius: 1rem;
+  box-shadow: 0 4px 20px -4px rgba(24, 41, 28, 0.06);
+}
+
+.bakery-btn-primary {
+  background-color: var(--color-forest-800);
+  color: var(--color-cream-50);
+  transition: background-color 180ms ease, transform 180ms ease, box-shadow 180ms ease;
+}
+
+.bakery-btn-primary:hover:not(:disabled) {
+  background-color: var(--color-forest-900);
+  box-shadow: 0 8px 20px -6px rgba(24, 41, 28, 0.3);
+}
+
+.bakery-btn-gold {
+  background-color: var(--color-gold-500);
+  color: #FFFFFF;
+  transition: background-color 180ms ease, transform 180ms ease;
+}
+
+.bakery-btn-gold:hover:not(:disabled) {
+  background-color: var(--color-gold-600);
+}
