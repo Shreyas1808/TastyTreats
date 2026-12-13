@@ -10,8 +10,8 @@ interface ProductImageSlotProps {
 
 /**
  * Product image container.
- * Strictly renders an empty cream placeholder with a subtle icon when image_url is null,
- * preserving exact aspect ratio and layout for future uploads without frontend redesign.
+ * Renders the optimized product WebP image with consistent aspect ratio and object-cover,
+ * or a subtle cream placeholder if no image is available.
  */
 export function ProductImageSlot({
   imageUrl,
@@ -27,7 +27,9 @@ export function ProductImageSlot({
         <img
           src={imageUrl}
           alt={productName}
-          className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
+          loading="lazy"
+          decoding="async"
+          className="h-full w-full object-cover object-center transition-transform duration-300 group-hover:scale-[1.03]"
         />
       ) : (
         <div

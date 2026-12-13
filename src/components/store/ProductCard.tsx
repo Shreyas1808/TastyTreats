@@ -4,6 +4,7 @@ import { Plus, CalendarClock, Ban } from "lucide-react";
 import { ProductImageSlot } from "@/components/shared/ProductImageSlot";
 import { useStore } from "@/components/store/StoreContext";
 import { formatINR, isProductAvailableInKolkata } from "@/lib/utils/format";
+import { getMenuImagePath } from "@/lib/utils/menu-images";
 import type { ProductWithCategory } from "@/types/database";
 
 interface ProductCardProps {
@@ -16,9 +17,11 @@ export function ProductCard({ product }: ProductCardProps) {
   const inCartQty =
     cartItems.find((item) => item.product_id === product.id)?.quantity ?? 0;
 
+  const resolvedImageUrl = product.image_url || getMenuImagePath(product.name);
+
   return (
     <article className="bakery-card group flex flex-col overflow-hidden transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md">
-      <ProductImageSlot imageUrl={product.image_url} productName={product.name} />
+      <ProductImageSlot imageUrl={resolvedImageUrl} productName={product.name} />
 
       <div className="flex flex-1 flex-col justify-between p-5">
         <div>

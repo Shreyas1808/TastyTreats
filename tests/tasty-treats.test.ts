@@ -24,6 +24,7 @@ import {
   resolveOrderDeliveryStatus,
   DELIVERY_STATUS_STAGES,
 } from "../src/lib/utils/format.ts";
+import { getMenuImagePath } from "../src/lib/utils/menu-images.ts";
 
 test("formatINR formats Indian Rupees cleanly without trailing .00", () => {
   assert.equal(formatINR(160), "₹160");
@@ -247,4 +248,45 @@ test("Admin login uses email/password & recovery only without Google OAuth or si
   assert.ok(!adminLoginSrc.includes("signInWithOAuth"));
   assert.ok(!adminLoginSrc.includes("Sign In with Google"));
   assert.ok(!adminLoginSrc.includes("signUp("));
+});
+
+test("All 25 menu items resolve to existing optimized WebP files", () => {
+  const expectedItems = [
+    "Classic Tiramisu",
+    "Berries Blast Tiramisu",
+    "Lemon Meringue Tiramisu",
+    "Cinnamon Roll",
+    "Sourdough Bread",
+    "Korean Bun",
+    "Chocolate Berliner",
+    "Lotus Biscoff Berliner",
+    "Blueberry Berliner",
+    "Nutella Cupcake",
+    "Death By Chocolate Cupcake",
+    "Lotus Biscoff Cupcake",
+    "Blueberry Cupcake",
+    "Butterscotch Cupcake",
+    "Double Chocolate Brownie",
+    "Brownie",
+    "Almond Brownie",
+    "Death By Chocolate Mini Cake",
+    "Butterscotch Mini Cake",
+    "Vanilla Mini Cake",
+    "Lotus Biscoff Mini Cake",
+    "Chocolate Truffle Mini Cake",
+    "Plum Cake - 250g",
+    "Plum Cake - 500g",
+    "Plum Cake - 1kg",
+  ];
+
+  for (const name of expectedItems) {
+    const imgPath = getMenuImagePath(name);
+    assert.ok(imgPath, `Missing WebP path for ${name}`);
+    assert.ok(imgPath.endsWith(".webp"), `Not WebP: ${imgPath}`);
+    const fullPath = path.join(process.cwd(), "public", imgPath);
+    assert.ok(fs.existsSync(fullPath), `Missing file on disk: ${fullPath}`);
+    const header = fs.readFileSync(fullPath).subarray(0, 12);
+    assert.equal(header.subarray(0, 4).toString("ascii"), "RIFF");
+    assert.equal(header.subarray(8, 12).toString("ascii"), "WEBP");
+  }
 });
