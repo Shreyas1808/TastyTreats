@@ -127,16 +127,13 @@ export async function POST(request: Request) {
     pincode,
   };
 
-  // Persist customer phone onto profile if missing
-  await supabase
-    .from("profiles")
-    .update({ full_name: fullName, phone: mobileNumber })
-    .eq("id", user.id);
-
-  // Call extended create_order RPC with p_delivery_address_details (JSONB) & p_delivery_instructions (TEXT)
-  const { data: rpcData, error: rpcError } = await supabase.rpc(
-    "create_order",
-    {
+  // Run profile sync & extended create_order RPC in parallel instead of sequentially
+  const [profileRes, rpcRes] = await Promise.all([
+    supabase
+      .from("profiles")
+      .update({ full_name: fullName, phone: mobileNumber })
+      .eq("id", user.id),
+    supabase.rpc("create_order", {
       p_customer_name: fullName,
       p_customer_phone: mobileNumber,
       p_fulfillment_type: "delivery",
@@ -149,8 +146,11 @@ export async function POST(request: Request) {
       p_idempotency_key: idempotencyKey,
       p_delivery_address_details: deliveryAddressDetails,
       p_delivery_instructions: instructions,
-    }
-  );
+    }),
+  ]);
+
+  void profileRes;
+  const { data: rpcData, error: rpcError } = rpcRes;
 
   if (rpcError) {
     return NextResponse.json(

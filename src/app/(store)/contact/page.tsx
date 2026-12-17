@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { Phone, Instagram, MapPin, Clock, ExternalLink } from "lucide-react";
 import { CustomCakeEnquiryForm } from "@/components/store/CustomCakeEnquiryForm";
 import { getBusinessSettings } from "@/lib/queries/storefront";
@@ -8,6 +9,15 @@ import {
 } from "@/lib/utils/format";
 
 export const dynamic = "force-dynamic";
+
+export const metadata: Metadata = {
+  title: "Contact & Custom Cake Enquiry | Tasty Treats – Shivamogga",
+  description:
+    "Contact Tasty Treats – Mythri's Home Kitchen in Shivamogga, view opening hours, or submit a customized cake enquiry.",
+  alternates: {
+    canonical: "/contact",
+  },
+};
 
 export default async function ContactPage() {
   const { settings } = await getBusinessSettings();

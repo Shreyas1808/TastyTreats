@@ -25,20 +25,22 @@ export async function GET(
       adminUser &&
       adminUser.email?.toLowerCase() === DESIGNATED_ADMIN_EMAIL
     ) {
-      const { data: adminRole } = await adminSupabase
-        .from("user_roles")
-        .select("role")
-        .eq("user_id", adminUser.id)
-        .eq("role", "admin")
-        .maybeSingle();
-
-      if (adminRole) {
-        const { data: enquiry } = await adminSupabase
+      const [roleRes, enquiryRes] = await Promise.all([
+        adminSupabase
+          .from("user_roles")
+          .select("role")
+          .eq("user_id", adminUser.id)
+          .eq("role", "admin")
+          .maybeSingle(),
+        adminSupabase
           .from("customized_enquiries")
           .select("id, reference_image_path")
           .eq("id", id)
-          .maybeSingle();
+          .maybeSingle(),
+      ]);
 
+      if (roleRes.data) {
+        const enquiry = enquiryRes.data;
         if (!enquiry?.reference_image_path) {
           return NextResponse.json({ error: "Image not found" }, { status: 404 });
         }

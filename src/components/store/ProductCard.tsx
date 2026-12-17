@@ -1,5 +1,6 @@
 "use client";
 
+import { memo, useMemo } from "react";
 import { Plus, CalendarClock, Ban } from "lucide-react";
 import { ProductImageSlot } from "@/components/shared/ProductImageSlot";
 import { useStore } from "@/components/store/StoreContext";
@@ -9,19 +10,36 @@ import type { ProductWithCategory } from "@/types/database";
 
 interface ProductCardProps {
   product: ProductWithCategory;
+  priority?: boolean;
 }
 
-export function ProductCard({ product }: ProductCardProps) {
-  const { addToCart, cartItems } = useStore();
-  const availability = isProductAvailableInKolkata(product);
-  const inCartQty =
-    cartItems.find((item) => item.product_id === product.id)?.quantity ?? 0;
+interface ProductCardViewProps {
+  product: ProductWithCategory;
+  inCartQty: number;
+  priority: boolean;
+  onAddToCart: (product: ProductWithCategory) => void;
+}
+
+const ProductCardView = memo(function ProductCardView({
+  product,
+  inCartQty,
+  priority,
+  onAddToCart,
+}: ProductCardViewProps) {
+  const availability = useMemo(
+    () => isProductAvailableInKolkata(product),
+    [product]
+  );
 
   const resolvedImageUrl = product.image_url || getMenuImagePath(product.name);
 
   return (
     <article className="bakery-card group flex flex-col overflow-hidden transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md">
-      <ProductImageSlot imageUrl={resolvedImageUrl} productName={product.name} />
+      <ProductImageSlot
+        imageUrl={resolvedImageUrl}
+        productName={product.name}
+        priority={priority}
+      />
 
       <div className="flex flex-1 flex-col justify-between p-5">
         <div>
@@ -67,8 +85,8 @@ export function ProductCard({ product }: ProductCardProps) {
           <button
             type="button"
             disabled={!availability.available}
-            onClick={() => addToCart(product)}
-            className={`inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold transition ${
+            onClick={() => onAddToCart(product)}
+            className={`inline-flex touch-manipulation items-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold transition ${
               availability.available
                 ? "bakery-btn-primary cursor-pointer"
                 : "cursor-not-allowed border border-sage-200 bg-cream-200/80 text-neutral-muted opacity-75"
@@ -86,5 +104,19 @@ export function ProductCard({ product }: ProductCardProps) {
         </div>
       </div>
     </article>
+  );
+});
+
+export function ProductCard({ product, priority = false }: ProductCardProps) {
+  const { addToCart, cartQuantityMap } = useStore();
+  const inCartQty = cartQuantityMap[product.id] ?? 0;
+
+  return (
+    <ProductCardView
+      product={product}
+      inCartQty={inCartQty}
+      priority={priority}
+      onAddToCart={addToCart}
+    />
   );
 }

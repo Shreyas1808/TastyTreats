@@ -1,7 +1,17 @@
+import type { Metadata } from "next";
 import { MenuCatalogue } from "@/components/store/MenuCatalogue";
 import { getStorefrontCatalogue } from "@/lib/queries/storefront";
 
 export const dynamic = "force-dynamic";
+
+export const metadata: Metadata = {
+  title: "Menu | Tasty Treats – Mythri's Home Kitchen",
+  description:
+    "Browse handcrafted tiramisu, cinnamon rolls, sourdough bread, berliners, cupcakes, brownies, mini cakes, and plum cakes from Tasty Treats in Shivamogga.",
+  alternates: {
+    canonical: "/menu",
+  },
+};
 
 export default async function MenuPage() {
   const { categories, products, isDatabaseConnected, error } =

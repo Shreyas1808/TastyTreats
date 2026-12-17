@@ -17,7 +17,8 @@ export default async function AdminOrdersPage() {
       order_status_history (*)
     `
     )
-    .order("created_at", { ascending: false });
+    .order("created_at", { ascending: false })
+    .limit(200);
 
   return <AdminOrdersManager initialOrders={(data as Order[]) ?? []} />;
 }

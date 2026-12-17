@@ -39,12 +39,16 @@ export default async function AdminOverviewPage() {
   const [ordersRes, enquiriesRes, profilesRes] = await Promise.all([
     supabase
       .from("orders")
-      .select("*")
+      .select(
+        "id, order_number, customer_name, customer_phone, total_amount, payment_status, payment_reference, status, created_at"
+      )
       .order("created_at", { ascending: false })
       .limit(200),
     supabase
       .from("customized_enquiries")
-      .select("*")
+      .select(
+        "id, customer_name, occasion, cake_flavour, cake_size, preferred_date, budget, status, created_at"
+      )
       .order("created_at", { ascending: false })
       .limit(100),
     supabase

@@ -96,6 +96,11 @@ export function AdminProductsManager({
       `Updated ${editingProduct.name} price to ${formatINR(rounded)}.`
     );
     setEditingProduct(null);
+    void fetch("/api/admin/revalidate", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ scope: "catalogue" }),
+    }).catch(() => {});
     router.refresh();
   };
 

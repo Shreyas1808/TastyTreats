@@ -92,13 +92,51 @@ export function AccountDrawer() {
       .from("orders")
       .select(
         `
-        *,
-        order_items (*),
-        order_status_history (*)
+        id,
+        order_number,
+        user_id,
+        customer_name,
+        customer_phone,
+        fulfillment_type,
+        pickup_date,
+        pickup_slot,
+        delivery_address,
+        delivery_address_details,
+        delivery_latitude,
+        delivery_longitude,
+        delivery_instructions,
+        delivery_status,
+        customer_note,
+        subtotal,
+        delivery_fee,
+        total_amount,
+        payment_method,
+        payment_status,
+        payment_reference,
+        status,
+        created_at,
+        updated_at,
+        order_items (
+          id,
+          order_id,
+          product_id,
+          product_name_snapshot,
+          unit_price_snapshot,
+          quantity,
+          line_total
+        ),
+        order_status_history (
+          id,
+          order_id,
+          status,
+          note,
+          created_at
+        )
       `
       )
       .eq("user_id", userId)
-      .order("created_at", { ascending: false });
+      .order("created_at", { ascending: false })
+      .limit(30);
 
     if (error) {
       showToast("error", "Unable to load your orders right now.");

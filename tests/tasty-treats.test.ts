@@ -25,6 +25,11 @@ import {
   DELIVERY_STATUS_STAGES,
 } from "../src/lib/utils/format.ts";
 import { getMenuImagePath } from "../src/lib/utils/menu-images.ts";
+import {
+  CANONICAL_SITE_URL,
+  DISALLOWED_CRAWL_PATHS,
+  buildSitemapEntries,
+} from "../src/lib/seo.ts";
 
 test("formatINR formats Indian Rupees cleanly without trailing .00", () => {
   assert.equal(formatINR(160), "₹160");
@@ -289,4 +294,63 @@ test("All 25 menu items resolve to existing optimized WebP files", () => {
     assert.equal(header.subarray(0, 4).toString("ascii"), "RIFF");
     assert.equal(header.subarray(8, 12).toString("ascii"), "WEBP");
   }
+});
+
+test("Sitemap and robots config enforce canonical domain and exclude private routes", () => {
+  assert.equal(CANONICAL_SITE_URL, "https://tastytreatssmg.in");
+
+  const entries = buildSitemapEntries({}, new Date("2026-12-15T00:00:00Z"));
+  const urls = entries.map((entry) => entry.url);
+
+  assert.deepEqual(urls, [
+    "https://tastytreatssmg.in/",
+    "https://tastytreatssmg.in/menu",
+    "https://tastytreatssmg.in/contact",
+  ]);
+
+  for (const excluded of DISALLOWED_CRAWL_PATHS) {
+    assert.ok(
+      !urls.some((u) => u.includes(excluded)),
+      `Sitemap should not contain excluded path ${excluded}`
+    );
+  }
+
+  assert.ok(DISALLOWED_CRAWL_PATHS.includes("/admin"));
+  assert.ok(DISALLOWED_CRAWL_PATHS.includes("/api"));
+  assert.ok(DISALLOWED_CRAWL_PATHS.includes("/auth"));
+  assert.ok(DISALLOWED_CRAWL_PATHS.includes("/delivery"));
+
+  const middlewareSrc = fs.readFileSync(
+    path.join(process.cwd(), "src/middleware.ts"),
+    "utf8"
+  );
+  assert.ok(middlewareSrc.includes("sitemap\\\\.xml"));
+  assert.ok(middlewareSrc.includes("robots\\\\.txt"));
+});
+
+test("Performance optimizations preserve admin security and lazy overlay boundaries", () => {
+  const overlaysSrc = fs.readFileSync(
+    path.join(process.cwd(), "src/components/store/StoreOverlays.tsx"),
+    "utf8"
+  );
+  assert.ok(overlaysSrc.includes("next/dynamic"));
+  assert.ok(overlaysSrc.includes("CartDrawer"));
+  assert.ok(overlaysSrc.includes("AccountDrawer"));
+  assert.ok(overlaysSrc.includes("CheckoutModal"));
+  assert.ok(overlaysSrc.includes("UpiPaymentModal"));
+
+  const revalidateSrc = fs.readFileSync(
+    path.join(process.cwd(), "src/app/api/admin/revalidate/route.ts"),
+    "utf8"
+  );
+  assert.ok(revalidateSrc.includes("createAdminServerClient"));
+  assert.ok(revalidateSrc.includes("DESIGNATED_ADMIN_EMAIL"));
+  assert.ok(revalidateSrc.includes("revalidateTag"));
+
+  const publicSrc = fs.readFileSync(
+    path.join(process.cwd(), "src/lib/supabase/public.ts"),
+    "utf8"
+  );
+  assert.ok(!publicSrc.includes("SUPABASE_SERVICE_ROLE_KEY"));
+  assert.ok(!publicSrc.includes("cookies("));
 });

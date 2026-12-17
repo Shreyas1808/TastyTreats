@@ -1,6 +1,15 @@
+import type { Metadata } from "next";
 import { DeliveryCheckoutFlow } from "@/components/store/DeliveryCheckoutFlow";
 
 export const dynamic = "force-dynamic";
+
+export const metadata: Metadata = {
+  title: "Delivery Checkout | Tasty Treats",
+  robots: {
+    index: false,
+    follow: false,
+  },
+};
 
 export default function DeliveryPage() {
   return (

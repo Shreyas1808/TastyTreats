@@ -39,7 +39,7 @@ export function StoreHeader() {
           href="/"
           className="focus:outline-none focus-visible:ring-2 focus-visible:ring-sage-500 rounded-xl"
         >
-          <BrandLogo logoUrl={businessSettings.logo_url} size="md" />
+          <BrandLogo logoUrl={businessSettings.logo_url} size="md" priority />
         </Link>
 
         {/* Desktop Navigation: strictly Home, Menu, Contact */}

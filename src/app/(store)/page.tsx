@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -22,6 +23,12 @@ import {
 } from "@/lib/utils/format";
 
 export const dynamic = "force-dynamic";
+
+export const metadata: Metadata = {
+  alternates: {
+    canonical: "/",
+  },
+};
 
 const FEATURED_PRODUCT_NAMES = [
   "Classic Tiramisu",
@@ -107,6 +114,7 @@ export default async function HomePage() {
                     logoUrl={settings.logo_url}
                     size="lg"
                     showText={false}
+                    priority
                   />
                 </div>
                 <h2 className="mt-5 font-serif text-3xl font-bold text-forest-800">
@@ -176,8 +184,12 @@ export default async function HomePage() {
 
         {displayFeatured.length > 0 ? (
           <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {displayFeatured.map((product) => (
-              <ProductCard key={product.id} product={product} />
+            {displayFeatured.map((product, index) => (
+              <ProductCard
+                key={product.id}
+                product={product}
+                priority={index < 3}
+              />
             ))}
           </div>
         ) : (

@@ -11,7 +11,8 @@ export default async function AdminEnquiriesPage() {
   const { data } = await supabase
     .from("customized_enquiries")
     .select("*")
-    .order("created_at", { ascending: false });
+    .order("created_at", { ascending: false })
+    .limit(200);
 
   return (
     <AdminEnquiriesManager

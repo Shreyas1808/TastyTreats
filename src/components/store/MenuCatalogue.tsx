@@ -28,6 +28,14 @@ export function MenuCatalogue({
     }
   }, [products, reconcileCartWithProducts]);
 
+  const categoryCounts = useMemo(() => {
+    const counts: Record<string, number> = {};
+    for (const product of products) {
+      counts[product.category_id] = (counts[product.category_id] ?? 0) + 1;
+    }
+    return counts;
+  }, [products]);
+
   const filteredProducts = useMemo(() => {
     return products.filter(
       (product) =>
@@ -86,7 +94,7 @@ export function MenuCatalogue({
         </button>
 
         {categories.map((cat) => {
-          const count = products.filter((p) => p.category_id === cat.id).length;
+          const count = categoryCounts[cat.id] ?? 0;
           const active = selectedCategoryId === cat.id;
           return (
             <button
@@ -119,7 +127,7 @@ export function MenuCatalogue({
         </div>
       ) : (
         <div className="space-y-12">
-          {groupedSections.map(({ category, items }) => (
+          {groupedSections.map(({ category, items }, groupIdx) => (
             <section key={category.id} aria-labelledby={`cat-${category.id}`}>
               <div className="mb-6 flex items-baseline justify-between border-b border-sage-200/80 pb-3">
                 <h2
@@ -134,8 +142,12 @@ export function MenuCatalogue({
               </div>
 
               <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-                {items.map((product) => (
-                  <ProductCard key={product.id} product={product} />
+                {items.map((product, itemIdx) => (
+                  <ProductCard
+                    key={product.id}
+                    product={product}
+                    priority={groupIdx === 0 && itemIdx < 3}
+                  />
                 ))}
               </div>
             </section>

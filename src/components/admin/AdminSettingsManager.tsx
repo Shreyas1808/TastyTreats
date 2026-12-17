@@ -223,6 +223,11 @@ export function AdminSettingsManager({
       type: "success",
       text: "Business settings saved and published to the customer storefront.",
     });
+    void fetch("/api/admin/revalidate", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ scope: "all" }),
+    }).catch(() => {});
     router.refresh();
   };
 

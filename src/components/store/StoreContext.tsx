@@ -32,6 +32,7 @@ interface StoreContextValue {
   profile: Profile | null;
   authLoading: boolean;
   cartItems: CartItem[];
+  cartQuantityMap: Record<string, number>;
   totalItems: number;
   subtotal: number;
   isCartOpen: boolean;
@@ -59,6 +60,14 @@ interface StoreContextValue {
 const StoreContext = createContext<StoreContextValue | null>(null);
 
 const LOCAL_CART_KEY = "tasty_treats_cart_v1";
+
+function areNumberArraysEqual(a: number[], b: number[]): boolean {
+  if (a.length !== b.length) return false;
+  for (let i = 0; i < a.length; i++) {
+    if (a[i] !== b[i]) return false;
+  }
+  return true;
+}
 
 interface StoreProviderProps {
   children: React.ReactNode;
@@ -100,8 +109,6 @@ export function StoreProvider({
   }, []);
 
   const loadCart = useCallback(async (uid: string | null) => {
-    const supabase = createCustomerBrowserClient();
-
     let localCart: CartItem[] = [];
     if (typeof window !== "undefined") {
       try {
@@ -119,13 +126,20 @@ export function StoreProvider({
       }
     }
 
-    if (!uid || !supabase) {
+    if (!uid) {
       setCartItems(localCart);
       setCartHydrated(true);
       return;
     }
 
-    // Merge guest localStorage cart into Supabase cart_items on sign-in
+    const supabase = createCustomerBrowserClient();
+    if (!supabase) {
+      setCartItems(localCart);
+      setCartHydrated(true);
+      return;
+    }
+
+    // Batch-merge guest localStorage cart into Supabase cart_items on sign-in
     if (localCart.length > 0) {
       const { data: existingRows } = await supabase
         .from("cart_items")
@@ -139,14 +153,18 @@ export function StoreProvider({
         ])
       );
 
-      for (const item of localCart) {
+      const upsertRows = localCart.map((item) => {
         const currentQty = existingMap.get(item.product_id) ?? 0;
-        const mergedQty = Math.min(50, Math.max(1, currentQty + Math.floor(item.quantity)));
-        await supabase.from("cart_items").upsert(
-          { user_id: uid, product_id: item.product_id, quantity: mergedQty },
-          { onConflict: "user_id,product_id" }
+        const mergedQty = Math.min(
+          50,
+          Math.max(1, currentQty + Math.floor(item.quantity))
         );
-      }
+        return { user_id: uid, product_id: item.product_id, quantity: mergedQty };
+      });
+
+      await supabase
+        .from("cart_items")
+        .upsert(upsertRows, { onConflict: "user_id,product_id" });
 
       if (typeof window !== "undefined") {
         window.localStorage.removeItem(LOCAL_CART_KEY);
@@ -283,8 +301,7 @@ export function StoreProvider({
             if (
               fresh.price !== item.price ||
               fresh.is_available !== item.is_available ||
-              JSON.stringify(fresh.availability_days) !==
-                JSON.stringify(item.availability_days)
+              !areNumberArraysEqual(fresh.availability_days, item.availability_days)
             ) {
               changed = true;
               return {
@@ -331,19 +348,18 @@ export function StoreProvider({
     if (!userId) return false;
     const supabase = createCustomerBrowserClient();
     if (!supabase) return false;
+    if (cartItems.length === 0) return true;
 
-    for (const item of cartItems) {
-      const { error } = await supabase.from("cart_items").upsert(
-        {
-          user_id: userId,
-          product_id: item.product_id,
-          quantity: Math.min(50, Math.max(1, Math.floor(item.quantity))),
-        },
-        { onConflict: "user_id,product_id" }
-      );
-      if (error) return false;
-    }
-    return true;
+    const upsertRows = cartItems.map((item) => ({
+      user_id: userId,
+      product_id: item.product_id,
+      quantity: Math.min(50, Math.max(1, Math.floor(item.quantity))),
+    }));
+
+    const { error } = await supabase
+      .from("cart_items")
+      .upsert(upsertRows, { onConflict: "user_id,product_id" });
+    return !error;
   }, [cartItems, userId]);
 
   const addToCart = useCallback(
@@ -483,6 +499,14 @@ export function StoreProvider({
     showToast("info", "You have signed out.");
   }, [showToast]);
 
+  const cartQuantityMap = useMemo(() => {
+    const map: Record<string, number> = {};
+    for (const item of cartItems) {
+      map[item.product_id] = item.quantity;
+    }
+    return map;
+  }, [cartItems]);
+
   const totalItems = useMemo(
     () => cartItems.reduce((sum, item) => sum + item.quantity, 0),
     [cartItems]
@@ -493,36 +517,65 @@ export function StoreProvider({
     [cartItems]
   );
 
-  const value: StoreContextValue = {
-    businessSettings,
-    userId,
-    userEmail,
-    profile,
-    authLoading,
-    cartItems,
-    totalItems,
-    subtotal,
-    isCartOpen,
-    setIsCartOpen,
-    isAccountOpen,
-    setIsAccountOpen,
-    accountTab,
-    setAccountTab,
-    isCheckoutOpen,
-    setIsCheckoutOpen,
-    activePaymentOrder,
-    setActivePaymentOrder,
-    addToCart,
-    updateCartQuantity,
-    removeFromCart,
-    clearCart,
-    reconcileCartWithProducts,
-    syncCartToDatabase,
-    signInWithGoogle,
-    signOut,
-    refreshProfile,
-    showToast,
-  };
+  const value = useMemo<StoreContextValue>(
+    () => ({
+      businessSettings,
+      userId,
+      userEmail,
+      profile,
+      authLoading,
+      cartItems,
+      cartQuantityMap,
+      totalItems,
+      subtotal,
+      isCartOpen,
+      setIsCartOpen,
+      isAccountOpen,
+      setIsAccountOpen,
+      accountTab,
+      setAccountTab,
+      isCheckoutOpen,
+      setIsCheckoutOpen,
+      activePaymentOrder,
+      setActivePaymentOrder,
+      addToCart,
+      updateCartQuantity,
+      removeFromCart,
+      clearCart,
+      reconcileCartWithProducts,
+      syncCartToDatabase,
+      signInWithGoogle,
+      signOut,
+      refreshProfile,
+      showToast,
+    }),
+    [
+      businessSettings,
+      userId,
+      userEmail,
+      profile,
+      authLoading,
+      cartItems,
+      cartQuantityMap,
+      totalItems,
+      subtotal,
+      isCartOpen,
+      isAccountOpen,
+      accountTab,
+      isCheckoutOpen,
+      activePaymentOrder,
+      addToCart,
+      updateCartQuantity,
+      removeFromCart,
+      clearCart,
+      reconcileCartWithProducts,
+      syncCartToDatabase,
+      signInWithGoogle,
+      signOut,
+      refreshProfile,
+      showToast,
+    ]
+  );
 
   return (
     <StoreContext.Provider value={value}>

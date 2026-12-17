@@ -64,11 +64,15 @@ function createScopedMiddlewareClient(
 export async function updateSession(request: NextRequest) {
   let supabaseResponse = NextResponse.next({ request });
 
+  const pathname = request.nextUrl.pathname;
+  if (pathname === "/sitemap.xml" || pathname === "/robots.txt") {
+    return supabaseResponse;
+  }
+
   if (!isSupabaseConfigured()) {
     return supabaseResponse;
   }
 
-  const pathname = request.nextUrl.pathname;
   const isAdminRoute =
     pathname.startsWith("/admin") || pathname.startsWith("/api/admin");
 
@@ -134,6 +138,19 @@ export async function updateSession(request: NextRequest) {
 
   // Customer OAuth callback exchanges its own code
   if (pathname === "/auth/callback") {
+    return supabaseResponse;
+  }
+
+  // Skip Supabase Auth network check on public routes when no customer auth cookie exists
+  const hasCustomerCookie = request.cookies
+    .getAll()
+    .some(
+      (c) =>
+        c.value.length > 0 &&
+        matchesCookieNamespace(c.name, CUSTOMER_AUTH_COOKIE_NAME)
+    );
+
+  if (!hasCustomerCookie) {
     return supabaseResponse;
   }
 

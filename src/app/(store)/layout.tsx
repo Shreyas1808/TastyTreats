@@ -1,10 +1,7 @@
 import { StoreProvider } from "@/components/store/StoreContext";
 import { StoreHeader } from "@/components/store/StoreHeader";
 import { StoreFooter } from "@/components/store/StoreFooter";
-import { CartDrawer } from "@/components/store/CartDrawer";
-import { AccountDrawer } from "@/components/store/AccountDrawer";
-import { CheckoutModal } from "@/components/store/CheckoutModal";
-import { UpiPaymentModal } from "@/components/store/UpiPaymentModal";
+import { StoreOverlays } from "@/components/store/StoreOverlays";
 import {
   getBusinessSettings,
   getCurrentSessionContext,
@@ -34,10 +31,7 @@ export default async function StoreLayout({
         <main className="flex-1">{children}</main>
         <StoreFooter />
       </div>
-      <CartDrawer />
-      <AccountDrawer />
-      <CheckoutModal />
-      <UpiPaymentModal />
+      <StoreOverlays />
     </StoreProvider>
   );
 }
